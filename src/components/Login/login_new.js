@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useState ,useEffect} from 'react';
 import './Login.scss';
 import { useHistory } from "react-router-dom";
 import { toast } from 'react-toastify';
@@ -60,6 +60,15 @@ const Login= ()=> {
         }
 
     }
+    useEffect(()=>{
+            const session = sessionStorage.getItem('account');
+            if(session){
+                history.push('/');
+                window.location.reload();
+            }
+            
+    
+        },[])
     return (
         <div className="login-container ">
             <div className="container">

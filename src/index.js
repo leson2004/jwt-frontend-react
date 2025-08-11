@@ -3,7 +3,8 @@ import ReactDOM from 'react-dom';
 import './index.css';
 import App from './App';
 import reportWebVitals from './reportWebVitals'; //gây lỗi ReferenceError: process is not defined
-
+import process from 'process';
+window.process = process;
 ReactDOM.render(
   <React.StrictMode>
     <App />
