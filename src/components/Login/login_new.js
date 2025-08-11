@@ -1,0 +1,110 @@
+import { useState } from 'react';
+import './Login.scss';
+import { useHistory } from "react-router-dom";
+import { toast } from 'react-toastify';
+import {loginUser} from '../../services/userService'
+const Login= ()=> {
+     let history = useHistory();
+     const [valueLogin,setValueLogin]=useState('');
+     const [valuePassword,setValuePassword]=useState('');
+     const defaultObjectValidInput={
+        isValidLogin:true,
+        isValidPassword:true
+     }
+     const [ObjectValidInput,setObjectValidInput]=useState(defaultObjectValidInput);
+     const checkValid=()=>{
+        if(!valueLogin){
+            setObjectValidInput(defaultObjectValidInput);
+            toast.error('Please enter your email address or phone number');
+            setObjectValidInput({...ObjectValidInput,isValidLogin:false});
+            return false;
+
+        }
+        if(!valuePassword){
+            setObjectValidInput(defaultObjectValidInput);
+            toast.error('Please enter your password');
+            setObjectValidInput({...ObjectValidInput,isValidPassword:false});
+            return false;
+
+        }
+        return true;
+     }
+     
+     const handleLogin=async()=>{
+        const checkValidInput =checkValid();
+        if(checkValidInput===true){
+            const response = await loginUser(valueLogin,valuePassword);
+            const dataLogin= response.data;
+            if(dataLogin&&dataLogin.EC===0){
+                const data={
+                    isSession:true,
+                    test:'test session'
+                }
+                sessionStorage.setItem("account", JSON.stringify(data));
+                history.push('/user');
+                window.location.reload();
+            }else{
+                toast.error(dataLogin.EM);
+            }
+
+            
+        }
+
+     }
+    function handleClick() {
+        history.push("/register");
+    }
+    const handlePressEnter=(event)=>{
+        if(event.key ==='Enter'){
+            handleLogin();
+        }
+
+    }
+    return (
+        <div className="login-container ">
+            <div className="container">
+                <div className="row px-3 px-sm-0">
+                    <div className="content-left col-12 d-none col-sm-7 d-sm-block">
+                        <div className='brand'> ACV</div>
+                        <div className='detail'> it helps you connect and share with the people in your life </div>
+                    </div>
+                    <div className="content-right col-sm-5 d-flex flex-column gap-3 py-3">
+                        <div className='brand d-sm-none'> ADV</div>
+                        <input 
+                            type='text' 
+                            className={` ${ObjectValidInput.isValidLogin?'form-control':'is-invalid form-control'}`} 
+                            placeholder='Address email or phone number'
+                            value={valueLogin}
+                            onChange={(e)=>setValueLogin(e.target.value)}
+                        />
+                        <input 
+                            type='password' 
+                            className={` ${ObjectValidInput.isValidPassword?'form-control':'is-invalid form-control'}`}
+                            placeholder='Password'
+                            value={valuePassword}
+                            onChange={(e)=>setValuePassword(e.target.value)}
+                            onKeyDown={(e)=>{handlePressEnter(e)}}
+                            
+                        />
+                        <button className='btn btn-primary' onClick={()=>handleLogin()}>Login</button>
+                        <span className='text-center'>
+                            <a className='forgot-password' href='#'>Forgot your password?</a>
+
+                        </span>
+                        <hr/>
+                        <div className='text-center'>
+                            <button className='btn btn-primary' onClick={handleClick}>Create new account</button>
+
+                        </div>
+
+                    </div>
+
+                </div>
+            </div>
+
+        </div>
+
+        );
+}
+
+export default Login ;
