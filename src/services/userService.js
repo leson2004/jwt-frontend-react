@@ -7,4 +7,17 @@ const registerNewUser=async(email,password,username,phone)=>{
 const loginUser = async (loginValue,loginPassword)=>{
    return await axios.post('http://localhost:3001/api/v1/login',{loginValue,loginPassword})
 }
-export {registerNewUser,loginUser};
+const getAllUser =async(page,limit)=>{
+   return await axios.get(`http://localhost:3001/api/v1/user/read?page=${page}&limit=${limit}`);
+}
+const deleteUser =async(user)=>{
+   console.log('chẹc',user);
+   return await axios.delete(`http://localhost:3001/api/v1/user/delete`,{data:{id:user.id}});
+}
+const getGroup = async ()=>{
+   return await axios.get(`http://localhost:3001/api/v1/group/read`)
+}
+const createNewUser = async()=>{
+    return await axios.post('http://localhost:3001/api/v1//user/create',{data});
+}
+export {registerNewUser,loginUser,getAllUser,deleteUser,getGroup,createNewUser};

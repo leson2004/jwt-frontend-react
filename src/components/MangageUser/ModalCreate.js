@@ -1,0 +1,168 @@
+import { useEffect, useState } from 'react';
+import Button from 'react-bootstrap/Button';
+import Modal from 'react-bootstrap/Modal';
+import _ from 'lodash';
+
+import {getGroup,createNewUser} from '../../services/userService';
+import { toast } from 'react-toastify';
+
+function ModalCreate(props) {
+    const [group,setGroup]=useState([]);
+
+    const defaultUserData={
+        email:'',
+        password:'',
+        username:'',
+        address:'',
+        sex:'',
+        phone:'',
+        groupId:''
+    }
+    const defaultValidUserData={
+        email:true,
+        password:true,
+        username:true,
+        address:true,
+        sex:true,
+        phone:true,
+        groupId:true
+    }
+    const [userData,setUserData]=useState(defaultUserData);
+    const [validUserData,setValidUserData]=useState(defaultValidUserData);
+    useEffect(()=>{
+
+        fetchGroup();
+    },[])
+
+    const fetchGroup=async()=>{
+        let groups=await getGroup();
+        setGroup(groups.data.DT);
+    }
+    //value input 
+    const handleOnchangeInput=(value,name)=>{
+        let _userData=_.cloneDeep(userData);
+        _userData[name]=value;
+        setUserData(_userData);
+    }
+    //check valid 
+    const checkValidDataInput=()=>{
+        const valueUser=['email','username','password','address','sex','phone','groupId'];
+        let _dataValid=_.cloneDeep(validUserData);
+        for (let i=0;i<valueUser.length;i++){
+          let data=valueUser[i];
+          if(userData[data]===''||userData[data]===null){
+              //setValidUserData[data]=false; không xét được .
+            console.log(_dataValid);
+            console.log(_dataValid[data]);
+
+            _dataValid[data]=false;
+            setValidUserData(_dataValid);
+            
+          }
+        }
+        console.log(validUserData);
+    }
+
+    const handleCreate=async()=>{
+        const response = await createNewUser(userData);
+        if(response.EC===0&&response){
+          toast.success(response.EM)
+        }
+        else{
+           toast.error(response.EM)
+        }
+    }
+  return (
+
+    
+    <Modal
+        size="lg"
+        show={props.isShowModalCreate} 
+        onHide={props.handleCloseCreate}
+    >
+      <Modal.Header closeButton>
+        <Modal.Title id="contained-modal-title-vcenter">
+          {props.title}
+        </Modal.Title>
+      </Modal.Header>
+      <Modal.Body>
+        <>
+           <div className='content-body row'>
+                <div className="mb-3 col-sm-6">
+                  <label for="exampleInputEmail1" className="form-label">Email address</label>
+                  <input type="email" 
+                    className={`${validUserData.email?'form-control':'form-control is-invalid'}`} 
+                    id="exampleInputEmail1" value={userData.email} 
+                    onChange={(e)=>handleOnchangeInput(e.target.value,'email')}
+                  />
+                </div>
+                <div className="mb-3 col-sm-6">
+                  <label for="Phone" className="form-label">Phone number</label>
+                  <input type="text"
+                    className={`${validUserData.phone?'form-control':'form-control is-invalid'}`} 
+                    id="Phone" value={userData.phone} 
+                    onChange={(e)=>handleOnchangeInput(e.target.value,'phone')}
+                  />
+                </div>
+                <div className="mb-3 col-sm-6">
+                  <label for="name" className="form-label">User name</label>
+                  <input type="text" 
+                    className={`${validUserData.username?'form-control':'form-control is-invalid'}`} 
+                    id="name" value={userData.username} 
+                    onChange={(e)=>handleOnchangeInput(e.target.value,'username')}
+                  />
+                </div>
+                <div className="mb-3 col-sm-6">
+                  <label for="Password" className="form-label">Password</label>
+                  <input type="password" 
+                  
+                    id="Password" 
+                    className={`${validUserData.password?'form-control':'form-control is-invalid'}`} 
+                    value={userData.password} 
+                    onChange={(e)=>handleOnchangeInput(e.target.value,'password')}
+                  />
+                </div>
+                <div className="mb-3 col-sm-12">
+                  <label for="Address" className="form-label">Address</label>
+                  <input type="text" 
+                    className={`${validUserData.address?'form-control':'form-control is-invalid'}`} 
+                    id="Address" value={userData.address} 
+                    onChange={(e)=>handleOnchangeInput(e.target.value,'address')}
+                  />
+                </div>
+                <div className=" col-sm-6">
+                    <label for="Gender" className="form-label">Gender</label>
+                    <select className="form-select" id="floatingSelect" aria-label="Floating label select example">
+                        <option selected>Open this select menu</option>
+                        <option value="male">Male</option>
+                        <option value="female">Female</option>
+                        <option value="others">Others</option>
+                    </select>
+                </div>
+                <div className=" col-sm-6">
+                    <label for="Gender" className="form-label">Group</label>
+                    <select className="form-select" id="floatingSelect" aria-label="Floating label select example">
+                        {group.map((item ,index)=>{
+                            
+                            return(
+                                <option value={item.id}>{item.name}</option>
+                            )
+                        })}
+                    </select>
+                </div>
+            </div>
+        </>
+      </Modal.Body>
+      <Modal.Footer>
+        <Button variant="secondary" onClick={props.handleCloseCreate}>Close</Button>
+        <Button variant="primary" 
+        onClick={()=>{
+         checkValidDataInput();
+
+        }              
+        }> Save Changes</Button>
+      </Modal.Footer>
+    </Modal>
+  );
+}
+export default ModalCreate;
