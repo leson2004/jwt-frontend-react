@@ -89,7 +89,7 @@ function User() {
                         {user.map((user,index)=>{
                             return(
                                 <tr key={`row${index}`}>
-                                    <th >{index + 1}</th>
+                                    <th >{(currentPage-1)*limit+ index + 1}</th>
                                     <th >{user.id}</th>
                                     <td>{user.email}</td>
                                     <td>{user.username}</td>

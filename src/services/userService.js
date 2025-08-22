@@ -17,7 +17,7 @@ const deleteUser =async(user)=>{
 const getGroup = async ()=>{
    return await axios.get(`http://localhost:3001/api/v1/group/read`)
 }
-const createNewUser = async()=>{
+const createNewUser = async(data)=>{
     return await axios.post('http://localhost:3001/api/v1//user/create',{data});
 }
 export {registerNewUser,loginUser,getAllUser,deleteUser,getGroup,createNewUser};
