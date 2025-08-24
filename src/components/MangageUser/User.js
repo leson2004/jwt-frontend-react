@@ -16,6 +16,7 @@ function User() {
     const [dataModal,setDataModal]=useState({});
     //modal create 
     const [isShowModalCreate,setIsShowModalCreate]=useState(false);
+    const [actionModalUser,setActionModalUser]=useState('CREATE');
 
     useEffect(()=>{
         getUser();
@@ -23,6 +24,7 @@ function User() {
     const getUser =async()=>{
         const response = await getAllUser(currentPage,limit);
         const users =response.data.DT.users;
+        //console.log('group',users);
         const page=response.data.DT.totalPages;
         setTotalPage(page);
         setUser(users);
@@ -58,9 +60,19 @@ function User() {
     //create 
     const handleShowCreate=()=>{
         setIsShowModalCreate(true);
+        setActionModalUser('CREATE');
+        setDataModal({});
     }
     const handleCloseCreate=()=>{
         setIsShowModalCreate(false);
+    }
+    //edit
+    const handleEdit=(user)=>{
+        setIsShowModalCreate(true);
+        setDataModal(user);
+        setActionModalUser('UPDATE');
+
+
     }
     return ( 
         <>
@@ -87,6 +99,7 @@ function User() {
                     </thead>
                     <tbody>
                         {user.map((user,index)=>{
+                            console.log('user',user.Group);
                             return(
                                 <tr key={`row${index}`}>
                                     <th >{(currentPage-1)*limit+ index + 1}</th>
@@ -95,7 +108,10 @@ function User() {
                                     <td>{user.username}</td>
                                     <td>{user.address}</td>
                                     <td>{user.phone}</td>
-                                    <td>{user.group}</td>
+                                    {<td>{user.Group?user.Group.name:''}</td>/*lưu ý khi user.Group trả về undefine -> việc truy cập user.Group.name sẽ dẫn đến lỗi  */}
+                                    <td>
+                                        <button type="button" className="btn btn-primary" onClick={()=>{handleEdit(user)}}>Edit</button>
+                                    </td>
                                     <td>
                                         <button type="button" className="btn btn-danger" onClick={()=>{handleDelete(user)}}>Delete</button>
                                     </td>
@@ -129,7 +145,13 @@ function User() {
             />
         </div>
         <ModalDelete show={showModal} handleClose={handleClose} confirmDeleteUser={confirmDeleteUser} dataModal={dataModal}/>
-        <ModalCreate title={'Create New User'} isShowModalCreate={isShowModalCreate} handleCloseCreate={handleCloseCreate}/>
+        <ModalCreate 
+            action={actionModalUser} 
+            isShowModalCreate={isShowModalCreate} 
+            handleCloseCreate={handleCloseCreate} 
+            dataModal={dataModal}
+            loadPage={getUser}
+        />
         </>
      );
 }

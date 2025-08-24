@@ -3,11 +3,10 @@ import Button from 'react-bootstrap/Button';
 import Modal from 'react-bootstrap/Modal';
 import _ from 'lodash';
 
-import {getGroup,createNewUser} from '../../services/userService';
+import {getGroup,createNewUser,updateUser} from '../../services/userService';
 import { toast } from 'react-toastify';
 
 function ModalCreate(props) {
-    const [group,setGroup]=useState([]);
 
     const defaultUserData={
         email:'',
@@ -29,10 +28,24 @@ function ModalCreate(props) {
     }
     const [userData,setUserData]=useState(defaultUserData);
     const [validUserData,setValidUserData]=useState(defaultValidUserData);
+     const [group,setGroup]=useState([]);
     useEffect(()=>{
 
         fetchGroup();
     },[])
+    useEffect(()=>{
+        if(props.action==='UPDATE'){
+          const user=props.dataModal;
+          console.log('org',user);
+          console.log('data u',{...user,groupId:user.Group?user.Group.id:''})
+          setUserData({...user,groupId:user.Group?user.Group.id:''});
+          //setValidUserData(defaultValidUserData);
+        }
+        // else{
+        //   setUserData(defaultUserData);
+        //   setValidUserData(defaultValidUserData);
+        // }
+    },[props.dataModal])
 
     const fetchGroup=async()=>{
         let groups=await getGroup();
@@ -74,12 +87,13 @@ function ModalCreate(props) {
     const handleCreate=async()=>{
         const check = await checkValidDataInput();
         if(check){
-          const response = await createNewUser(userData);
-          console.log('res',response);
+          const response = props.action==='CREATE'?await createNewUser(userData):await updateUser(userData);
+         // console.log('res',response);
           const data =response.data;
-          console.log('data',data);// khi response từ data trả về sẽ trả về 1 object mới , nên dùng response.EC hay response.EM sẽ không có kết quả 
+          //console.log('data',data);// khi response từ data trả về sẽ trả về 1 object mới , nên dùng response.EC hay response.EM sẽ không có kết quả 
           if(data.EC===0){
             toast.success(data.EM);
+            props.loadPage();
             props.handleCloseCreate();
             setUserData(defaultUserData);
           }else if(data.EC===1){
@@ -99,17 +113,25 @@ function ModalCreate(props) {
         }
         console.log('data',userData)
     }
+
+    // close modal :
+    const closeModal=()=>{
+      props.handleCloseCreate();
+      setUserData({...defaultUserData,groupId:group[0].id});
+      setValidUserData(defaultValidUserData);
+      
+    }
   return (
 
     
     <Modal
         size="lg"
         show={props.isShowModalCreate} 
-        onHide={props.handleCloseCreate}
+        onHide={()=>{closeModal()}}
     >
       <Modal.Header closeButton>
         <Modal.Title id="contained-modal-title-vcenter">
-          {props.title}
+          {props.action==='CREATE'?'Create New User':'Edit User'}
         </Modal.Title>
       </Modal.Header>
       <Modal.Body>
@@ -121,6 +143,7 @@ function ModalCreate(props) {
                     className={`${validUserData.email?'form-control':'form-control is-invalid'}`} 
                     id="exampleInputEmail1" value={userData.email} 
                     onChange={(e)=>handleOnchangeInput(e.target.value,'email')}
+                    disabled={props.action==='UPDATE'?true:false}
                   />
                 </div>
                 <div className="mb-3 col-sm-6">
@@ -129,6 +152,7 @@ function ModalCreate(props) {
                     className={`${validUserData.phone?'form-control':'form-control is-invalid'}`} 
                     id="Phone" value={userData.phone} 
                     onChange={(e)=>handleOnchangeInput(e.target.value,'phone')}
+                    disabled={props.action==='UPDATE'?true:false}
                   />
                 </div>
                 <div className="mb-3 col-sm-6">
@@ -140,14 +164,17 @@ function ModalCreate(props) {
                   />
                 </div>
                 <div className="mb-3 col-sm-6">
-                  <label htmlFor="Password" className="form-label">Password</label>
-                  <input type="password" 
-                  
-                    id="Password" 
-                    className={`${validUserData.password?'form-control':'form-control is-invalid'}`} 
-                    value={userData.password} 
-                    onChange={(e)=>handleOnchangeInput(e.target.value,'password')}
-                  />
+                  { props.action==='CREATE'&&
+                  <>
+                    <label htmlFor="Password" className="form-label">Password</label>
+                    <input type="password" 
+                    
+                      id="Password" 
+                      className={`${validUserData.password?'form-control':'form-control is-invalid'}`} 
+                      value={userData.password} 
+                      onChange={(e)=>handleOnchangeInput(e.target.value,'password')}
+                    />
+                  </>}
                 </div>
                 <div className="mb-3 col-sm-12">
                   <label htmlFor="Address" className="form-label">Address</label>
@@ -168,7 +195,12 @@ function ModalCreate(props) {
                 </div>
                 <div className=" col-sm-6">
                     <label htmlFor="Gender" className="form-label">Group</label>
-                    <select className={`${validUserData.groupId?'form-select':'form-select is-invalid'}`} id="floatingSelect" aria-label="Floating label select example" onChange={(e)=>{handleOnchangeInput(e.target.value,'groupId')}}>
+                    <select 
+                      className={`${validUserData.groupId?'form-select':'form-select is-invalid'}`} 
+                      id="floatingSelect" aria-label="Floating label select example" 
+                      onChange={(e)=>{handleOnchangeInput(e.target.value,'groupId')}}
+                      value={userData.groupId}
+                      >
                         {group.map((item ,index)=>{
                             return(
                                 <option key={`item${index}`} value={`${item.id}`}>{item.name}</option>
@@ -181,13 +213,11 @@ function ModalCreate(props) {
       </Modal.Body>
       <Modal.Footer>
         <Button variant="secondary" onClick={()=>{
-          props.handleCloseCreate(); 
-          setUserData(defaultUserData)} 
-          }>Close</Button>
+          closeModal()
+          }}>Close</Button>
         <Button variant="primary" 
         onClick={()=>{
          handleCreate();
-
         }              
         }> Save Changes</Button>
       </Modal.Footer>

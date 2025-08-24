@@ -20,4 +20,7 @@ const getGroup = async ()=>{
 const createNewUser = async(data)=>{
     return await axios.post('http://localhost:3001/api/v1//user/create',{data});
 }
-export {registerNewUser,loginUser,getAllUser,deleteUser,getGroup,createNewUser};
+const updateUser =async(data)=>{
+   return await axios.put('http://localhost:3001/api/v1/user/edit',{...data});
+}
+export {registerNewUser,loginUser,getAllUser,deleteUser,getGroup,createNewUser,updateUser};
