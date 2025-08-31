@@ -34,8 +34,7 @@ const Login= ()=> {
         const checkValidInput =checkValid();
         if(checkValidInput===true){
             const response = await loginUser(valueLogin,valuePassword);
-            const dataLogin= response.data;
-            if(dataLogin&&dataLogin.EC===0){
+            if(response&&response.EC===0){
                 const data={
                     isSession:true,
                     test:'test session'
@@ -44,7 +43,7 @@ const Login= ()=> {
                 history.push('/user');
                 window.location.reload();
             }else{
-                toast.error(dataLogin.EM);
+                toast.error(response.EM);
             }
 
             

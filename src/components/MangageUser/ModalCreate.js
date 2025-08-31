@@ -49,7 +49,7 @@ function ModalCreate(props) {
 
     const fetchGroup=async()=>{
         let groups=await getGroup();
-        setGroup(groups.data.DT);
+        setGroup(groups.DT);
     }
     //value input 
     const handleOnchangeInput=(value,name)=>{
@@ -89,20 +89,20 @@ function ModalCreate(props) {
         if(check){
           const response = props.action==='CREATE'?await createNewUser(userData):await updateUser(userData);
          // console.log('res',response);
-          const data =response.data;
+         
           //console.log('data',data);// khi response từ data trả về sẽ trả về 1 object mới , nên dùng response.EC hay response.EM sẽ không có kết quả 
-          if(data.EC===0){
-            toast.success(data.EM);
+          if(response.EC===0){
+            toast.success(response.EM);
             props.loadPage();
             props.handleCloseCreate();
             setUserData(defaultUserData);
-          }else if(data.EC===1){
+          }else if(response.EC===1){
             const _dataCheck=_.cloneDeep(validUserData);
-            _dataCheck[data.DT]=false ; 
+            _dataCheck[response.DT]=false ; 
             setValidUserData(_dataCheck);
-            toast.error(data.EM);
+            toast.error(response.EM);
           }else{
-            toast.error(data.EM);
+            toast.error(response.EM);
           }
           
           

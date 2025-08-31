@@ -23,9 +23,9 @@ function User() {
     },[currentPage])
     const getUser =async()=>{
         const response = await getAllUser(currentPage,limit);
-        const users =response.data.DT.users;
+        const users =response.DT.users;
         //console.log('group',users);
-        const page=response.data.DT.totalPages;
+        const page=response.DT.totalPages;
         setTotalPage(page);
         setUser(users);
     }
@@ -47,13 +47,13 @@ function User() {
     }
     const confirmDeleteUser=async()=>{
     const res=await deleteUser(dataModal);
-        if(res&&res.data&&res.data.EC===0){
+        if(res&&res.data&&res.EC===0){
             setShowModal(false);
             await getUser();
-            toast.success(res.data.EM);
+            toast.success(res.EM);
         }else{
             handleClose();
-        toast.error(res.data.EM);
+        toast.error(res .EM);
         }
     
     }
