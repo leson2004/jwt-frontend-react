@@ -33,8 +33,9 @@ const Login= ()=> {
      const handleLogin=async()=>{
         const checkValidInput =checkValid();
         if(checkValidInput===true){
-            const response = await loginUser(valueLogin,valuePassword);
-            if(response&&response.EC===0){
+            try {
+                const response = await loginUser(valueLogin,valuePassword);
+                if(response&&response.EC===0){
                 const data={
                     isSession:true,
                     test:'test session'
@@ -45,8 +46,9 @@ const Login= ()=> {
             }else{
                 toast.error(response.EM);
             }
-
-            
+            } catch (err) {
+                console.error("API error:", err.response?.data || err.message);
+            }
         }
 
      }

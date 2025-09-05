@@ -48,8 +48,12 @@ function ModalCreate(props) {
     },[props.dataModal])
 
     const fetchGroup=async()=>{
-        let groups=await getGroup();
-        setGroup(groups.DT);
+        try {
+          let groups=await getGroup();
+          setGroup(groups.DT);
+        } catch (err) {
+           console.error("API error:", err.response?.data || err.message);
+        }
     }
     //value input 
     const handleOnchangeInput=(value,name)=>{

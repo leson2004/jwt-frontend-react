@@ -1,6 +1,6 @@
 import axios from '../setup/axios'
 const registerNewUser=async(email,password,username,phone)=>{
-   return await axios.post(' /api/v1/register-api',{email,password,username,phone})          
+   return await axios.post('/api/v1/register-api',{email,password,username,phone})          
 }
 const loginUser = async (loginValue,loginPassword)=>{
    return await axios.post('/api/v1/login',{loginValue,loginPassword})

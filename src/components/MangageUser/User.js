@@ -22,12 +22,16 @@ function User() {
         getUser();
     },[currentPage])
     const getUser =async()=>{
-        const response = await getAllUser(currentPage,limit);
-        const users =response.DT.users;
-        //console.log('group',users);
-        const page=response.DT.totalPages;
-        setTotalPage(page);
-        setUser(users);
+        try {
+            const response = await getAllUser(currentPage,limit);
+            const users =response.DT.users;
+            //console.log('group',users);
+            const page=response.DT.totalPages;
+            setTotalPage(page);
+            setUser(users);
+        } catch (err) {
+            console.error("API error:", err.response?.data || err.message);
+        }
     }
     const handlePageClick = async(event) => {
         const newOffset = event.selected +1;
@@ -53,7 +57,7 @@ function User() {
             toast.success(res.EM);
         }else{
             handleClose();
-        toast.error(res .EM);
+            toast.error(res .EM);
         }
     
     }

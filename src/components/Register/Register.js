@@ -26,7 +26,7 @@ function Register() {
     if(checkValid===true){
        const response= await registerNewUser(email,password,username,phone);
        const dataService= response.data;
-       if(+dataService.EC===0){
+       if(dataService.EC===0){
             toast.success(dataService.EM);
        }else{
             toast.error(dataService.EM);
