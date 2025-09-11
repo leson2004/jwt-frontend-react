@@ -4,10 +4,14 @@ import './index.css';
 import App from './App';
 import reportWebVitals from './reportWebVitals'; //gây lỗi ReferenceError: process is not defined
 import process from 'process';
+
+import {UserContext} from './context/UserContext'
 window.process = process;
 ReactDOM.render(
   <React.StrictMode>
-    <App />
+    <UserContext>
+       <App />
+    </UserContext>
   </React.StrictMode>,
   document.getElementById('root')
 );

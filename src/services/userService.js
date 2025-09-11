@@ -15,9 +15,12 @@ const getGroup = async ()=>{
    return await axios.get(`/api/v1/group/read`)
 }
 const createNewUser = async(data)=>{
-    return await axios.post('/api/v1//user/create',{data});
+    return await axios.post('/api/v1/user/create',{data});
 }
 const updateUser =async(data)=>{
    return await axios.put('/api/v1/user/edit',{...data});
 }
-export {registerNewUser,loginUser,getAllUser,deleteUser,getGroup,createNewUser,updateUser};
+const getAccount=async()=>{
+   return await axios.get('/api/v1/account');
+}
+export {registerNewUser,loginUser,getAllUser,deleteUser,getGroup,createNewUser,updateUser,getAccount};

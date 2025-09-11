@@ -2,7 +2,11 @@ import { useState ,useEffect} from 'react';
 import './Login.scss';
 import { useHistory } from "react-router-dom";
 import { toast } from 'react-toastify';
-import {loginUser} from '../../services/userService'
+import {loginUser} from '../../services/userService';
+import { useContext } from 'react';
+
+
+import {MyContext} from '../../context/UserContext'
 const Login= ()=> {
      let history = useHistory();
      const [valueLogin,setValueLogin]=useState('');
@@ -29,7 +33,7 @@ const Login= ()=> {
         }
         return true;
      }
-     
+     const {loginContext}=useContext(MyContext);
      const handleLogin=async()=>{
         const checkValidInput =checkValid();
         if(checkValidInput===true){
@@ -37,12 +41,17 @@ const Login= ()=> {
                 const response = await loginUser(valueLogin,valuePassword);
                 if(response&&response.EC===0){
                 const data={
-                    isSession:true,
-                    test:'test session'
+                    authenticated:true,
+                    token:response.DT.token,
+                    account:{
+                        email:response.DT.email,
+                        username:response.DT.username
+                    }
                 }
-                sessionStorage.setItem("account", JSON.stringify(data));
+                loginContext(data);
+               // sessionStorage.setItem("account", JSON.stringify(data));
                 history.push('/user');
-                window.location.reload();
+               // window.location.reload();
             }else{
                 toast.error(response.EM);
             }
@@ -61,15 +70,14 @@ const Login= ()=> {
         }
 
     }
+    // khi load trang ban đầu sẽ chuyển ..
+     const {dataUsers} =useContext(MyContext);
     useEffect(()=>{
-            const session = sessionStorage.getItem('account');
-            if(session){
-                history.push('/');
-                window.location.reload();
-            }
             
-    
-        },[])
+            if(dataUsers&&dataUsers.authenticated===true){
+                history.push('/');
+            }
+    },[])
     return (
         <div className="login-container ">
             <div className="container">

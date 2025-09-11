@@ -5,7 +5,9 @@ import ModalDelete from "./ModalDelete";
 
 import { toast } from 'react-toastify';
 import ModalCreate from "./ModalCreate";
+import { useContext } from 'react';
 
+import {MyContext} from '../../context/UserContext'
 
 function User() {
     const [user,setUser]=useState([]);
@@ -18,6 +20,8 @@ function User() {
     const [isShowModalCreate,setIsShowModalCreate]=useState(false);
     const [actionModalUser,setActionModalUser]=useState('CREATE');
 
+    let {dataUsers}=useContext(MyContext);
+    console.log('us',dataUsers);
     useEffect(()=>{
         getUser();
     },[currentPage])
