@@ -40,15 +40,17 @@ const Login= ()=> {
             try {
                 const response = await loginUser(valueLogin,valuePassword);
                 if(response&&response.EC===0){
+                    const token = response.DT.token;
                 const data={
                     authenticated:true,
-                    token:response.DT.token,
+                    token,
                     account:{
                         email:response.DT.email,
                         username:response.DT.username
                     }
                 }
                 loginContext(data);
+                localStorage.setItem('jwt', token);
                // sessionStorage.setItem("account", JSON.stringify(data));
                 history.push('/user');
                // window.location.reload();
